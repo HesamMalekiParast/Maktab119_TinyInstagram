@@ -29,11 +29,26 @@
         <form method="POST" class="mt-4 space-y-4">
             {% csrf_token %}
 
+            <!-- Username Input Field -->
+            <div class="mb-4">
+                <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-gray-700">Username</label>
+                <div class="mt-1">
+                    {{ form.username }}  <!-- Render the username field with TailwindCSS styling -->
+                </div>
+                {% if form.username.errors %}
+                    <div class="text-sm text-red-600">
+                        {% for error in form.username.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
             <!-- Email Input Field -->
             <div class="mb-4">
                 <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700">Email</label>
                 <div class="mt-1">
-                    {{ form.email }}  <!-- Django will render the email input with TailwindCSS styling -->
+                    {{ form.email }}  <!-- Render the email input with TailwindCSS styling -->
                 </div>
                 {% if form.email.errors %}
                     <div class="text-sm text-red-600">
