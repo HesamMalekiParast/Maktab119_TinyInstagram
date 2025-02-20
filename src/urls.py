@@ -22,4 +22,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('accounts.urls'), name='login_register'),
     path('accounts/logout/', LogoutView.as_view(), name='logout'),
+    path('', include('user_profile.urls'), name='home'),
 ]
