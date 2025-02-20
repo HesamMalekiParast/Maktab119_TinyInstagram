@@ -5,20 +5,20 @@ from accounts.models import CustomUser, CashierUser, ClientUser
 
 class CustomUserAdmin(UserAdmin):
     model = CustomUser
-    list_display = ("email", "is_superuser", "is_staff", "is_active")
+    list_display = ("email", "username", "is_superuser", "is_staff", "is_active")
     list_filter = ("is_superuser", "is_staff", "is_active")
-    search_fields = ("email",)
+    search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
-        (None, {"fields": ("email", "password")}),
+        (None, {"fields": ("email", "username", "password")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
     )
 
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
-            "fields": ("email", "password1", "password2", "is_staff", "is_superuser", "is_active", "groups", "user_permissions"),
+            "fields": ("email", "username", "password1", "password2", "is_staff", "is_superuser", "is_active", "groups", "user_permissions"),
         }),
     )
 
@@ -28,19 +28,19 @@ class CustomUserAdmin(UserAdmin):
 
 class CashierUserAdmin(UserAdmin):
     model = CashierUser
-    list_display = ("email", "is_staff", "is_superuser")
-    search_fields = ("email",)
+    list_display = ("email", "username", "is_staff", "is_superuser")
+    search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
-        (None, {"fields": ("email", "password")}),
+        (None, {"fields": ("email", "username", "password")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
     )
 
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
-            "fields": ("email", "password1", "password2", "is_staff", "is_superuser", "is_active", "groups", "user_permissions"),
+            "fields": ("email", "username", "password1", "password2", "is_staff", "is_superuser", "is_active", "groups", "user_permissions"),
         }),
     )
 
@@ -50,19 +50,19 @@ class CashierUserAdmin(UserAdmin):
 
 class ClientUserAdmin(UserAdmin):
     model = ClientUser
-    list_display = ("email", "is_staff", "is_superuser")
-    search_fields = ("email",)
+    list_display = ("email", "username", "is_staff", "is_superuser")
+    search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
-        (None, {"fields": ("email", "password")}),
+        (None, {"fields": ("email", "username", "password")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
     )
 
     add_fieldsets = (
         (None, {
             "classes": ("wide",),
-            "fields": ("email", "password1", "password2", "is_staff", "is_superuser", "is_active", "groups", "user_permissions"),
+            "fields": ("email", "username", "password1", "password2", "is_staff", "is_superuser", "is_active", "groups", "user_permissions"),
         }),
     )
 
