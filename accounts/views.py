@@ -38,7 +38,7 @@ class LoginView(View):
             if user is not None:
                 login(request, user)
                 messages.success(request, 'Login successful! Welcome back.')
-                return redirect('login')  # Redirect to home or another page after login
+                return redirect('home')  # Redirect to home or another page after login
             else:
                 form.add_error('email', 'Invalid email or password')
                 messages.error(request, 'Invalid email or password. Please try again.')  # Error message
