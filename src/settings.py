@@ -40,8 +40,8 @@ INSTALLED_APPS = [
     # custom user app
     'accounts',
     #other apps
-    'follow',
     'posts',
+    'user_profile',
 ]
 
 MIDDLEWARE = [
@@ -126,3 +126,12 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+AUTH_USER_MODEL = 'accounts.CustomUser'
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ]
+}
+LOGOUT_REDIRECT_URL = '/'  # Or you can set this to '/accounts/login/' or other URL of your choice
