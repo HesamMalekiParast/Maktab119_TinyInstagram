@@ -23,10 +23,10 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         return self.email
 
 
-class CashierUser(CustomUser):
+class AdminUser(CustomUser):
     class Meta:
         proxy = True
-        verbose_name_plural = 'کاربران مدیریت صندوق'
+        verbose_name_plural = 'کاربران ادمین'
 
     def get_profile_url(self):
         return 'managers/restaurants/'
