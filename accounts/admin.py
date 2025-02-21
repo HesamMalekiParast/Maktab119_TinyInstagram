@@ -5,7 +5,7 @@ from accounts.models import CustomUser, CashierUser, ClientUser
 
 class CustomUserAdmin(UserAdmin):
     model = CustomUser
-    list_display = ("email", "username", "is_superuser", "is_staff", "is_active")
+    list_display = ("id", "email", "username", "is_superuser", "is_staff", "is_active")
     list_filter = ("is_superuser", "is_staff", "is_active")
     search_fields = ("email", "username")
     ordering = ("email",)
@@ -28,7 +28,7 @@ class CustomUserAdmin(UserAdmin):
 
 class CashierUserAdmin(UserAdmin):
     model = CashierUser
-    list_display = ("email", "username", "is_staff", "is_superuser")
+    list_display = ("id", "email", "username", "is_staff", "is_superuser")
     search_fields = ("email", "username")
     ordering = ("email",)
 
@@ -50,7 +50,7 @@ class CashierUserAdmin(UserAdmin):
 
 class ClientUserAdmin(UserAdmin):
     model = ClientUser
-    list_display = ("email", "username", "is_staff", "is_superuser")
+    list_display = ("id", "email", "username", "is_staff", "is_superuser")
     search_fields = ("email", "username")
     ordering = ("email",)
 
