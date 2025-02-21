@@ -41,7 +41,9 @@ INSTALLED_APPS = [
     'accounts',
     #other apps
     'posts',
-    'user_profile',
+    'home_profile',
+    #DRF
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
@@ -131,7 +133,6 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+        'rest_framework.permissions.IsAuthenticated',
     ]
 }
-LOGOUT_REDIRECT_URL = '/'  # Or you can set this to '/accounts/login/' or other URL of your choice
