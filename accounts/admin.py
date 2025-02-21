@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from accounts.models import CustomUser, CashierUser, ClientUser
+from accounts.models import CustomUser, AdminUser, ClientUser
 
 
 class CustomUserAdmin(UserAdmin):
@@ -26,8 +26,8 @@ class CustomUserAdmin(UserAdmin):
         return super().get_queryset(request)
 
 
-class CashierUserAdmin(UserAdmin):
-    model = CashierUser
+class AdminUserAdmin(UserAdmin):
+    model = AdminUser
     list_display = ("id", "email", "username", "is_staff", "is_superuser")
     search_fields = ("email", "username")
     ordering = ("email",)
