@@ -16,11 +16,16 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from django.contrib.auth.views import LogoutView
+
+# from django.contrib.auth.views import LogoutView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('accounts.urls'), name='login_register'),
-    path('accounts/logout/', LogoutView.as_view(), name='logout'),
-    path('', include('user_profile.urls'), name='home'),
+    # path('', include('accounts.urls'), name='login_register'),
+    # path('accounts/logout/', LogoutView.as_view(), name='logout'),
+    path('home/', include('home_profile.urls'), name='home'),
+    path('api/v1/', include('accounts.api.v1.urls')),  # Include the API URLs
+    path('',include('accounts.urls')),
+    path('api-auth/', include('rest_framework.urls'))
+
 ]
