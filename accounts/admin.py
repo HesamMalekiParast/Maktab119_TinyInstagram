@@ -71,5 +71,5 @@ class ClientUserAdmin(UserAdmin):
 
 
 admin.site.register(CustomUser, CustomUserAdmin)
-admin.site.register(CashierUser, CashierUserAdmin)
+admin.site.register(AdminUser, AdminUserAdmin)
 admin.site.register(ClientUser, ClientUserAdmin)
