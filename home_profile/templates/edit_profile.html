@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+    <div class="bg-white p-6 rounded-lg shadow-md w-96">
+        <h2 class="text-2xl font-bold text-center mb-4">Edit Profile</h2>
+        <form method="POST">
+            <label class="block text-gray-700 font-medium">Name</label>
+            <input type="text" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Your Name">
+
+            <label class="block text-gray-700 font-medium">Username</label>
+            <input type="text" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="@username">
+
+            <label class="block text-gray-700 font-medium">Bio</label>
+            <textarea class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Tell us about yourself..."></textarea>
+
+            <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
+                Save Changes
+            </button>
+        </form>
+        <a href="/" class="mt-4 block text-center text-blue-500 hover:underline">Cancel</a>
+    </div>
+
+</body>
+</html>
