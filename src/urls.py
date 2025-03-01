@@ -23,9 +23,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # path('', include('accounts.urls'), name='login_register'),
     # path('accounts/logout/', LogoutView.as_view(), name='logout'),
-    path('home/', include('home_profile.urls'), name='home'),
+    path('', include('home_profile.urls'), name='home'),
+    path('', include('accounts.urls')),
     path('api/v1/', include('accounts.api.v1.urls')),  # Include the API URLs
-    path('',include('accounts.urls')),
     path('api-auth/', include('rest_framework.urls'))
 
 ]
