@@ -6,6 +6,10 @@ from .managers import CustomUserManager
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(max_length=255, unique=True)
     username = models.CharField(max_length=255, unique=True)
+    full_name = models.CharField(max_length=100)
+    bio = models.TextField(null=True, blank=True)
+    profile_pic = models.ImageField(upload_to="profile_pic", null=True, blank=True)
+    is_private = models.BooleanField(default=False)
 
     is_active = models.BooleanField(default=True)
     is_superuser = models.BooleanField(default=False)
@@ -14,7 +18,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     objects = CustomUserManager()
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username']
+    REQUIRED_FIELDS = ['username','full_name']
 
     class Meta:
         verbose_name_plural = 'کاربران'
