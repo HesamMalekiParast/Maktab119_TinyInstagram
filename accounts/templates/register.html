@@ -15,6 +15,12 @@
 
         <form id="register-form" onsubmit="event.preventDefault(); registerUser();" class="mt-6 space-y-6">
             <div>
+                <label for="fullname" class="block text-lg font-medium text-gray-700">Fullname</label>
+                <input type="text" id="fullname" name="fullname" class="w-full p-3 border-2 border-gray-300 rounded-lg bg-gray-100 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none" required>
+                <div id="fullname-error" class="mt-1 text-sm text-red-500"></div>
+            </div>
+
+            <div>
                 <label for="username" class="block text-lg font-medium text-gray-700">Username</label>
                 <input type="text" id="username" name="username" class="w-full p-3 border-2 border-gray-300 rounded-lg bg-gray-100 focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none" required>
                 <div id="username-error" class="mt-1 text-sm text-red-500"></div>
@@ -55,6 +61,7 @@
             document.querySelectorAll(".text-red-500").forEach(el => el.textContent = "");
 
             const formData = {
+                fullname: document.getElementById("fullname").value,
                 username: document.getElementById("username").value,
                 email: document.getElementById("email").value,
                 password: document.getElementById("password").value,
