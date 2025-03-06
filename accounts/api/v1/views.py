@@ -2,12 +2,12 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.contrib.auth import login, logout
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from .serializer import RegisterSerializer, LoginSerializer, UsersSerializer
 from accounts.models import CustomUser
 
 
-class RegisterView(APIView):
+class RegisterAPIView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -19,7 +19,7 @@ class RegisterView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class LoginView(APIView):
+class LoginAPIView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -32,10 +32,21 @@ class LoginView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class ListUsersView(APIView):
+class LogoutAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        logout(request)  # This will log out the user by clearing the session
+        print(logout(request))
+        return Response({"message": "Logged out successfully"}, status=200)
+
+
+class ListUsersAPIView(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
         users = CustomUser.objects.all()
         serializer = UsersSerializer(users, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
