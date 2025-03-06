@@ -5,15 +5,16 @@ from accounts.models import CustomUser, AdminUser, ClientUser
 
 class CustomUserAdmin(UserAdmin):
     model = CustomUser
-    list_display = ("id", "email", "username", "is_superuser", "is_staff", "is_active", "created_at", "updated_at")
-    list_filter = ("is_superuser", "is_staff", "is_active")
+    list_display = ("id", "email", "username", "full_name", "bio", "profile_pic", "is_private", "is_active", "is_superuser", "is_staff", "created_at", "updated_at")
+    list_filter = ("is_superuser", "is_staff", "is_active", "is_private")
     search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
         (None, {"fields": ("email", "username", "password")}),
+        ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
-        ("Important dates", {"fields": ("created_at", "updated_at")}),
+        ("Important Dates", {"fields": ("created_at", "updated_at")}),  # These are non-editable fields
     )
 
     add_fieldsets = (
@@ -29,14 +30,15 @@ class CustomUserAdmin(UserAdmin):
 
 class AdminUserAdmin(UserAdmin):
     model = AdminUser
-    list_display = ("id", "email", "username", "is_staff", "is_superuser", "created_at", "updated_at")
+    list_display = ("id", "email", "username", "full_name", "is_active", "is_superuser", "is_staff", "created_at", "updated_at")
     search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
         (None, {"fields": ("email", "username", "password")}),
+        ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
-        ("Important dates", {"fields": ("created_at", "updated_at")}),
+        ("Important Dates", {"fields": ("created_at", "updated_at")}),
     )
 
     add_fieldsets = (
@@ -52,14 +54,15 @@ class AdminUserAdmin(UserAdmin):
 
 class ClientUserAdmin(UserAdmin):
     model = ClientUser
-    list_display = ("id", "email", "username", "is_staff", "is_superuser", "created_at", "updated_at")
+    list_display = ("id", "email", "username", "full_name", "is_active", "is_superuser", "is_staff", "created_at", "updated_at")
     search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
         (None, {"fields": ("email", "username", "password")}),
+        ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
-        ("Important dates", {"fields": ("created_at", "updated_at")}),
+        ("Important Dates", {"fields": ("created_at", "updated_at")}),
     )
 
     add_fieldsets = (
