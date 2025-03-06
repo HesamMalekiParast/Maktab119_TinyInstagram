@@ -41,7 +41,7 @@ INSTALLED_APPS = [
     'accounts',
     #other apps
     'posts',
-    'home_profile',
+    'home_follow',
     #DRF
     'rest_framework',
 ]
