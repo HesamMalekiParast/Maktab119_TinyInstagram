@@ -25,38 +25,14 @@
         <!-- Home Tab -->
         <div id="home" class="tab-content">
             <h2 class="text-xl font-bold mb-4">Home Feed</h2>
-            <div class="bg-white p-4 rounded-lg shadow-md mb-6">
-                <div class="flex items-center space-x-3">
-                    <img src="https://via.placeholder.com/40" class="rounded-full w-10 h-10">
-                    <span class="font-semibold text-gray-800">john_doe</span>
-                </div>
-                <img src="https://via.placeholder.com/500" class="mt-3 rounded-lg">
-                <div class="mt-3 space-y-2">
-                    <div class="flex space-x-4">
-                        <button class="text-red-500">❤️</button>
-                        <button class="text-gray-600">💬</button>
-                        <button class="text-gray-600">📤</button>
-                    </div>
-                    <p class="text-gray-700"><strong>john_doe</strong> Enjoying the view! 🌅</p>
-                    <p class="text-sm text-gray-500">2 hours ago</p>
-                </div>
-            </div>
+            <div id="home-feed" class="space-y-4"></div>
         </div>
 
         <!-- Search Tab -->
         <div id="search" class="tab-content hidden">
             <h2 class="text-xl font-bold mb-3">Search Users</h2>
             <input type="text" id="searchInput" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Search for users..." onkeyup="searchUsers()">
-            <div id="searchResults" class="space-y-2">
-                <div class="bg-white p-3 rounded-lg shadow-md flex items-center space-x-3">
-                    <img src="https://via.placeholder.com/40" class="rounded-full w-10 h-10">
-                    <span class="font-semibold text-gray-800">john_doe</span>
-                </div>
-                <div class="bg-white p-3 rounded-lg shadow-md flex items-center space-x-3">
-                    <img src="https://via.placeholder.com/40" class="rounded-full w-10 h-10">
-                    <span class="font-semibold text-gray-800">jane_smith</span>
-                </div>
-            </div>
+            <div id="searchResults" class="space-y-2"></div>
         </div>
 
         <!-- Add Post Tab -->
@@ -82,52 +58,118 @@
             <h2 class="text-xl font-bold mb-4">Your Profile</h2>
             <div class="bg-white p-4 rounded-lg shadow-md">
                 <div class="flex items-center space-x-3">
-                    <img src="https://via.placeholder.com/80" class="rounded-full w-16 h-16">
+                    <img id="profile-pic" src="https://via.placeholder.com/80" class="rounded-full w-16 h-16">
                     <div>
-                        <p class="font-semibold text-lg">Your Name</p>
-                        <p class="text-gray-600 text-sm">@username</p>
+                        <p id="profile-fullname" class="font-semibold text-lg">Loading...</p>
+                        <p id="profile-username" class="text-gray-600 text-sm">Loading...</p>
                     </div>
                 </div>
-                <p class="mt-2 text-gray-700">Short bio goes here...</p>
+                <p id="profile-bio" class="mt-2 text-gray-700">Loading...</p>
                 <div class="mt-3 flex justify-between text-gray-700">
-                    <span><strong>120</strong> Posts</span>
-                    <span><strong>5K</strong> Followers</span>
-                    <span><strong>300</strong> Following</span>
+                    <span><strong id="profile-posts">0</strong> Posts</span>
+                    <span><strong id="profile-followers">0</strong> Followers</span>
+                    <span><strong id="profile-following">0</strong> Following</span>
                 </div>
-                <a href="/edit_profile/" class="mt-3 block w-full bg-blue-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-blue-700 transition duration-300">
-                    Edit Profile
-                </a>
+                <div class="mt-3 flex gap-4">
+                    <a href="/edit_profile/" class="w-full bg-blue-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-blue-700 transition duration-300">
+                        Edit Profile
+                    </a>
+                    <button onclick="logout()" class="w-full bg-red-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-red-700 transition duration-300">
+                        Logout
+                    </button>
+                </div>
             </div>
         </div>
-
     </div>
 
-    <!-- JavaScript for Tabs & Search -->
+    <!-- JavaScript -->
     <script>
-        function showTab(tab) {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('text-blue-500', 'font-bold'));
-            document.getElementById(tab).classList.remove('hidden');
-            document.getElementById('tab-' + tab).classList.add('text-blue-500', 'font-bold');
+        // Fetch the CSRF token from the cookies
+        function getCSRFToken() {
+            const csrfToken = document.cookie.split(';').find(cookie => cookie.trim().startsWith('csrftoken='));
+            if (csrfToken) {
+                return csrfToken.split('=')[1];
+            }
+            return '';
         }
 
-        function searchUsers() {
-            let input = document.getElementById('searchInput').value.toLowerCase();
-            let users = document.querySelectorAll('#searchResults div');
-
-            users.forEach(user => {
-                let username = user.innerText.toLowerCase();
-                if (username.includes(input)) {
-                    user.classList.remove('hidden');
-                } else {
-                    user.classList.add('hidden');
-                }
+        // Fetch profile data from the server
+        function fetchProfileData() {
+            fetch('http://127.0.0.1:8000/api/v1/user/profile/')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('profile-fullname').innerText = data.full_name || 'No Name';
+                document.getElementById('profile-username').innerText = '@' + data.username;
+                document.getElementById('profile-bio').innerText = data.bio || '';
+                document.getElementById('profile-pic').src = data.profile_pic || 'https://via.placeholder.com/80';
+                document.getElementById('profile-posts').innerText = data.posts || '0';
+                document.getElementById('profile-followers').innerText = data.followers || '0';
+                document.getElementById('profile-following').innerText = data.following || '0';
             });
         }
 
-        // Default tab (Home)
+        // Fetch home feed posts from the server
+        function fetchHomeFeed() {
+            fetch('/posts/random/')
+            .then(response => response.json())
+            .then(posts => {
+                let feed = document.getElementById('home-feed');
+                feed.innerHTML = '';
+                posts.forEach(post => {
+                    let postHTML = `
+                        <div class="bg-white p-4 rounded-lg shadow-md">
+                            <div class="flex items-center space-x-3">
+                                <img src="${post.user.profile_pic}" class="rounded-full w-10 h-10">
+                                <span class="font-semibold text-gray-800">${post.user.username}</span>
+                            </div>
+                            <img src="${post.image}" class="mt-3 rounded-lg">
+                            <p class="mt-3 text-gray-700"><strong>${post.user.username}</strong> ${post.caption}</p>
+                        </div>`;
+                    feed.innerHTML += postHTML;
+                });
+            });
+        }
+
+        // Switch between tabs
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(tab).classList.remove('hidden');
+            if (tab === 'profile') fetchProfileData();
+            if (tab === 'home') fetchHomeFeed();
+        }
+
+        // Logout function with CSRF token
+        function logout() {
+            const csrfToken = getCSRFToken(); // Get the CSRF token
+
+            fetch('http://127.0.0.1:8000/api/v1/logout/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,  // Add CSRF token in the request header
+                },
+                credentials: 'same-origin',  // Include credentials (cookies) with the request to handle the session
+            })
+            .then(response => {
+                if (response.ok) {
+                    // Redirect to the login page after successful logout
+                    window.location.href = '/login';  // Adjust the redirect path as needed
+                } else {
+                    // If response is not OK, log the error response
+                    response.text().then(errorText => {
+                        console.error('Logout error:', errorText);
+                        alert('Logout failed: ' + errorText);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Logout request failed:', error);
+                alert('Logout failed. Please try again.');
+            });
+        }
+
+        // Show the home tab by default
         showTab('home');
     </script>
-
 </body>
 </html>
