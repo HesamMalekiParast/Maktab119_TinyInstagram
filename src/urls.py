@@ -25,7 +25,9 @@ urlpatterns = [
     # path('accounts/logout/', LogoutView.as_view(), name='logout'),
     path('', include('home_follow.urls'), name='home'),
     path('', include('accounts.urls')),
-    path('api/v1/', include('accounts.api.v1.urls')),  # Include the API URLs
-    path('api-auth/', include('rest_framework.urls'))
+    path('api/v1/', include('accounts.api.v1.urls')),# Include the accounts API URLs
+    path('api/v1/', include('home_follow.api.v1.urls')),# Include the home_follow API URLs
+
+    path('api-auth/', include('rest_framework.urls')),
 
 ]
