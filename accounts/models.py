@@ -7,9 +7,9 @@ from src import mixins as core_mixins
 class CustomUser(AbstractBaseUser, PermissionsMixin, core_mixins.Timestamps):
     email = models.EmailField(max_length=255, unique=True)
     username = models.CharField(max_length=255, unique=True)
-    full_name = models.CharField(max_length=100)
-    bio = models.TextField(null=True, blank=True)
-    profile_pic = models.ImageField(upload_to="profile_pic", null=True, blank=True)
+    full_name = models.CharField(max_length=255, blank=False, null=False)
+    bio = models.TextField(default=None,null=True, blank=True)
+    profile_pic = models.ImageField(upload_to="profile_pic",default=None, null=True, blank=True)
     is_private = models.BooleanField(default=False)
 
     is_active = models.BooleanField(default=True)
