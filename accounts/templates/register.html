@@ -46,6 +46,7 @@
 
             <button type="submit" class="w-full py-3 text-lg font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition duration-300">Register</button>
         </form>
+        <p class="mt-4 text-center text-gray-600">already have an account? <a href="/login" class="text-blue-600 hover:underline">Login</a></p>
     </div>
 
     <script>
@@ -61,7 +62,7 @@
             document.querySelectorAll(".text-red-500").forEach(el => el.textContent = "");
 
             const formData = {
-                fullname: document.getElementById("fullname").value,
+                full_name: document.getElementById("fullname").value,
                 username: document.getElementById("username").value,
                 email: document.getElementById("email").value,
                 password: document.getElementById("password").value,
