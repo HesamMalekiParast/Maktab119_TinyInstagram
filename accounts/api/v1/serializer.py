@@ -10,7 +10,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomUser
-        fields = ["email", "username", "password", "confirmed_password"]
+        fields = ["email", "username","full_name","password", "confirmed_password"]
 
     def validate(self, data):
         """Ensure passwords match and email is unique"""
@@ -32,6 +32,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = CustomUser.objects.create_user(
             email=validated_data["email"].lower(),  # Save email in lowercase
             username=validated_data["username"],
+            full_name=validated_data['full_name'],
             password=validated_data["password"]
         )
         return user
