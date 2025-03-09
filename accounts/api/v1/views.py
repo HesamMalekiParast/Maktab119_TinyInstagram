@@ -1,7 +1,8 @@
+from django.contrib.auth import authenticate
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.contrib.auth import login, logout
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from .serializer import RegisterSerializer, LoginSerializer, UsersSerializer
 from accounts.models import CustomUser
@@ -14,8 +15,19 @@ class RegisterAPIView(APIView):
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
-            login(request, user)  # Log the user in immediately after registration
-            return Response({"message": "Registration successful!"}, status=status.HTTP_201_CREATED)
+
+            refresh = RefreshToken.for_user(user)
+            access_token = refresh.access_token
+
+            return Response({
+                "message": "Registration successful!",
+                "access_token": access_token,
+                "refresh": str(refresh),
+                "user":{
+                    "email": user.email,
+                    "username": user.username
+                }
+                             },status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -24,11 +36,22 @@ class LoginAPIView(APIView):
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
+
         if serializer.is_valid():
-            user = serializer.validated_data  # This will return the user object
-            login(request, user)  # Log the user in
-            return Response({"message": "Login successful!", "user": {"email": user.email, "username": user.username}},
-                            status=status.HTTP_200_OK)
+            user = serializer.validated_data['user']
+
+            refresh = RefreshToken.for_user(user)
+            access_token = str(refresh.access_token)
+
+            return Response({
+                "message": "Login successful!",
+                "access_token": access_token,
+                "refresh": str(refresh),
+                "user": {
+                    "email": user.email,
+                    "username": user.username
+                }
+            }, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -36,9 +59,18 @@ class LogoutAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        logout(request)  # This will log out the user by clearing the session
-        print(logout(request))
-        return Response({"message": "Logged out successfully"}, status=200)
+        try:
+            refresh_token = request.data.get('refresh_token')
+            if not refresh_token:
+                return Response({'message': 'No refresh token provided!'}, status=status.HTTP_400_BAD_REQUEST)
+
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+
+            return Response({'message': 'Logout successful!'}, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
 
 
 class ListUsersAPIView(APIView):

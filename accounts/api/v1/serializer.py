@@ -47,12 +47,12 @@ class LoginSerializer(serializers.Serializer):
         email = data["email"].lower()  # Ensure case-insensitive email authentication
         password = data["password"]
 
-        user = authenticate(username=email, password=password)  # `authenticate` expects `username`
+        user = authenticate(username=email, password=password)
 
         if user is None or not user.is_active:
             raise serializers.ValidationError("Invalid email or password")
 
-        return user
+        return {"user":user}
 
 
 class UsersSerializer(serializers.ModelSerializer):
