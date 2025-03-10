@@ -17,5 +17,5 @@ class Likes(models.Model):
     user = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     post = models.ForeignKey(Posts, on_delete=models.CASCADE)
 
-
-    # user and post should be (unique together) because one user can do multiple like for one post
+    class Meta:
+        unique_together = ['user', 'post']
