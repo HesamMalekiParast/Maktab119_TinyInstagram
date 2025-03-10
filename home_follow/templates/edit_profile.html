@@ -10,15 +10,21 @@
 
     <div class="bg-white p-6 rounded-lg shadow-md w-96">
         <h2 class="text-2xl font-bold text-center mb-4">Edit Profile</h2>
-        <form method="POST">
-            <label class="block text-gray-700 font-medium">Name</label>
-            <input type="text" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Your Name">
+        <form id="profile-form" method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <label class="block text-gray-700 font-medium">Full Name</label>
+            <input type="text" id="full_name" name="full_name" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Your Full Name">
 
             <label class="block text-gray-700 font-medium">Username</label>
-            <input type="text" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="@username">
+            <input type="text" id="username" name="username" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="@username">
 
             <label class="block text-gray-700 font-medium">Bio</label>
-            <textarea class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Tell us about yourself..."></textarea>
+            <textarea id="bio" name="bio" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Tell us about yourself..."></textarea>
+
+            <label class="block text-gray-700 font-medium">Profile Picture</label>
+            <input type="file" id="profile_pic" name="profile_pic" class="border border-gray-300 rounded-lg p-2 w-full mb-3">
 
             <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
                 Save Changes
@@ -26,6 +32,49 @@
         </form>
         <a href="/" class="mt-4 block text-center text-blue-500 hover:underline">Cancel</a>
     </div>
+
+    <script>
+        const form = document.getElementById("profile-form");
+
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(); // Create empty FormData
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            const fullName = document.getElementById("full_name").value.trim();
+            const username = document.getElementById("username").value.trim();
+            const bio = document.getElementById("bio").value.trim();
+            const profilePic = document.getElementById("profile_pic").files[0];
+
+            // Append only non-empty fields
+            if (fullName) formData.append("full_name", fullName);
+            if (username) formData.append("username", username);
+            if (bio) formData.append("bio", bio);
+            if (profilePic) formData.append("profile_pic", profilePic);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/api/v1/update-profile/", {
+                    method: 'PATCH',
+                    headers: { 'X-CSRFToken': csrfToken },
+                    body: formData,  // Send only modified fields
+                });
+
+                const result = await response.json();
+                console.log("Response:", result);
+
+                if (response.ok) {
+                    alert("Profile updated successfully.");
+                    window.location.href = '/';
+                } else {
+                    alert("Error updating profile: " + (result.detail || "Please try again."));
+                }
+            } catch (error) {
+                alert("Network error. Please try again.");
+                console.error("Error:", error);
+            }
+        });
+    </script>
 
 </body>
 </html>
