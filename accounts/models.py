@@ -12,7 +12,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin, core_mixins.Timestamps):
     forgot_password_token = models.CharField(max_length=6, blank=True, null=True)
     full_name = models.CharField(max_length=255, blank=False, null=False)
     bio = models.TextField(default=None,null=True, blank=True)
-    profile_pic = models.ImageField(upload_to="profile_pic",default=None, null=True, blank=True)
+    profile_pic = models.ImageField(upload_to="profile_pic/",default=None, null=True, blank=True)
     is_private = models.BooleanField(default=False)
 
     is_active = models.BooleanField(default=True)
