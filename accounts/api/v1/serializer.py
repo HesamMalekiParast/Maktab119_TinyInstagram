@@ -2,15 +2,13 @@ from rest_framework import serializers
 from accounts.models import CustomUser
 from django.contrib.auth import authenticate
 
-
 class RegisterSerializer(serializers.ModelSerializer):
     confirmed_password = serializers.CharField(write_only=True, min_length=6)
     password = serializers.CharField(write_only=True, min_length=6,)
 
-
     class Meta:
         model = CustomUser
-        fields = ["email", "username","full_name","password", "confirmed_password"]
+        fields = ["email", "username", "full_name", "is_verified", "password", "confirmed_password"]
 
     def validate(self, data):
         """Ensure passwords match and email is unique"""
@@ -32,7 +30,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = CustomUser.objects.create_user(
             email=validated_data["email"].lower(),  # Save email in lowercase
             username=validated_data["username"],
-            full_name=validated_data['full_name'],
+            full_name=validated_data["full_name"],
             password=validated_data["password"]
         )
         return user
@@ -53,6 +51,11 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError("Invalid email or password")
 
         return user
+
+
+class VerifyAccountSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp = serializers.CharField()
 
 
 class UsersSerializer(serializers.ModelSerializer):
