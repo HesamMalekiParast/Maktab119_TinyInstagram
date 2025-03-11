@@ -1,189 +1,447 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiny Instagram</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiny Instagram</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100">
 
-    <!-- Navbar -->
-    <nav class="bg-white shadow-md p-4 fixed top-0 w-full flex justify-between items-center z-50">
-        <h1 class="text-2xl font-bold text-gray-800">Tiny Instagram</h1>
-        <div class="space-x-6">
-            <button onclick="showTab('home')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-home">Home</button>
-            <button onclick="showTab('search')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-search">Search User</button>
-            <button onclick="showTab('add-post')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-add-post">New Post</button>
-            <button onclick="showTab('profile')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-profile">Profile</button>
-        </div>
-    </nav>
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md p-4 fixed top-0 w-full flex justify-between items-center z-50">
+    <h1 class="text-2xl font-bold text-gray-800">Tiny Instagram</h1>
+    <div class="space-x-6">
+      <button onclick="showTab('home')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-home">Home</button>
+      <button onclick="showTab('search')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-search">Search User</button>
+      <button onclick="showTab('add-post')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-add-post">New Post</button>
+      <button onclick="showTab('profile')" class="tab-btn text-gray-700 hover:text-blue-500 font-medium" id="tab-profile">Profile</button>
+    </div>
+  </nav>
 
-    <!-- Main Content -->
-    <div class="mt-20 max-w-6xl mx-auto p-4">
+  <!-- Main Content -->
+  <div class="mt-20 max-w-6xl mx-auto p-4">
 
-        <!-- Home Tab -->
-        <div id="home" class="tab-content">
-            <h2 class="text-xl font-bold mb-4">Home Feed</h2>
-            <div id="home-feed" class="space-y-4"></div>
-        </div>
-
-        <!-- Search Tab -->
-        <div id="search" class="tab-content hidden">
-            <h2 class="text-xl font-bold mb-3">Search Users</h2>
-            <input type="text" id="searchInput" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Search for users..." onkeyup="searchUsers()">
-            <div id="searchResults" class="space-y-2"></div>
-        </div>
-
-        <!-- Add Post Tab -->
-        <div id="add-post" class="tab-content hidden">
-            <h2 class="text-xl font-bold mb-4">Add a New Post</h2>
-            <div class="bg-white p-6 rounded-lg shadow-md">
-                <form method="POST" enctype="multipart/form-data" class="space-y-4">
-                    <label class="block text-gray-700 font-medium">Upload Image</label>
-                    <input type="file" class="border border-gray-300 rounded-lg p-2 w-full">
-
-                    <label class="block text-gray-700 font-medium">Caption</label>
-                    <textarea class="border border-gray-300 rounded-lg p-2 w-full" placeholder="Write a caption..."></textarea>
-
-                    <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
-                        Post
-                    </button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Profile Tab -->
-        <div id="profile" class="tab-content hidden">
-            <h2 class="text-xl font-bold mb-4">Your Profile</h2>
-            <div class="bg-white p-4 rounded-lg shadow-md">
-                <div class="flex items-center space-x-3">
-                    <!-- Profile Picture -->
-                    <img id="profile-pic" src="https://via.placeholder.com/80" class="rounded-full w-16 h-16">
-                    <div>
-                        <p id="profile-fullname" class="font-semibold text-lg">Loading...</p>
-                        <p id="profile-username" class="text-gray-600 text-sm">Loading...</p>
-                    </div>
-                </div>
-                <p id="profile-bio" class="mt-2 text-gray-700">Loading...</p>
-                <div class="mt-3 flex justify-between text-gray-700">
-                    <span><strong id="profile-posts">0</strong> Posts</span>
-                    <span><strong id="profile-followers">0</strong> Followers</span>
-                    <span><strong id="profile-following">0</strong> Following</span>
-                </div>
-                <div class="mt-3 flex gap-4">
-                    <a href="/edit_profile/" class="w-full bg-blue-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-blue-700 transition duration-300">
-                        Edit Profile
-                    </a>
-                    <button onclick="logout()" class="w-full bg-red-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-red-700 transition duration-300">
-                        Logout
-                    </button>
-                </div>
-            </div>
-        </div>
+    <!-- Home Tab -->
+    <div id="home" class="tab-content">
+      <h2 class="text-xl font-bold mb-4 text-center">Home Feed</h2>
+      <div id="home-feed" class="space-y-4 "></div>
     </div>
 
-    <!-- JavaScript -->
-    <script>
-        // Fetch the CSRF token from the cookies
-        function getCSRFToken() {
-            const csrfToken = document.cookie.split(';').find(cookie => cookie.trim().startsWith('csrftoken='));
-            if (csrfToken) {
-                return csrfToken.split('=')[1];
-            }
-            return '';
+    <!-- Search Tab -->
+    <div id="search" class="tab-content hidden">
+      <h2 class="text-xl font-bold mb-3">Search Users</h2>
+      <input type="text" id="searchInput" class="border border-gray-300 rounded-lg p-2 w-full mb-3" placeholder="Search for users..." onkeyup="searchUsers()">
+      <div id="searchResults" class="space-y-2"></div>
+    </div>
+
+    <!-- Add Post Tab -->
+    <div id="add-post" class="tab-content hidden">
+      <h2 class="text-xl font-bold mb-4">Add a New Post</h2>
+      <div class="bg-white p-6 rounded-lg shadow-md">
+        <!-- New Post Form -->
+        <form id="new-post-form" method="POST" enctype="multipart/form-data" class="space-y-4">
+          <label class="block text-gray-700 font-medium">Upload Image</label>
+          <input id="post-image" type="file" class="border border-gray-300 rounded-lg p-2 w-full">
+
+          <label class="block text-gray-700 font-medium">Caption</label>
+          <textarea id="post-caption" class="border border-gray-300 rounded-lg p-2 w-full" placeholder="Write a caption..."></textarea>
+
+          <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition duration-300">
+            Post
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Profile Tab -->
+    <div id="profile" class="tab-content hidden">
+      <h2 class="text-xl font-bold mb-4">Your Profile</h2>
+      <div class="bg-white p-4 rounded-lg shadow-md">
+        <div class="flex items-center space-x-3">
+          <!-- Profile Picture -->
+          <img id="profile-pic" src="https://via.placeholder.com/80" class="rounded-full w-16 h-16">
+          <div>
+            <p id="profile-fullname" class="font-semibold text-lg">Loading...</p>
+            <p id="profile-username" class="text-gray-600 text-sm">Loading...</p>
+          </div>
+        </div>
+        <p id="profile-bio" class="mt-2 text-gray-700">Loading...</p>
+        <div class="mt-3 flex justify-between text-gray-700">
+          <span><strong id="profile-posts">0</strong> Posts</span>
+          <span><strong id="profile-followers">0</strong> Followers</span>
+          <span><strong id="profile-following">0</strong> Following</span>
+        </div>
+        <div class="mt-3 flex gap-4">
+          <a href="/edit_profile/" class="w-full bg-blue-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-blue-700 transition duration-300">
+            Edit Profile
+          </a>
+          <button onclick="logout()" class="w-full bg-red-500 text-white py-2 rounded-lg text-center font-semibold hover:bg-red-700 transition duration-300">
+            Logout
+          </button>
+        </div>
+      </div>
+      <!-- container for displaying user posts -->
+      <div id="user-posts" class="mt-4 grid grid-cols-3 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- Comments Modal -->
+  <div id="comment-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50">
+    <div class="bg-white p-5 rounded-lg w-96 max-h-96 overflow-y-auto">
+      <h3 class="text-lg font-semibold mb-3">Comments</h3>
+      <div id="comment-list" class="space-y-2"></div>
+      <!-- Comment Form -->
+      <form id="comment-form" class="mt-3">
+        <input type="text" id="comment-input" class="border border-gray-300 rounded-lg p-2 w-full" placeholder="Write a comment...">
+        <button type="submit" class="mt-2 w-full bg-blue-500 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition">
+          Add Comment
+        </button>
+      </form>
+      <button onclick="closeCommentModal()" class="mt-3 w-full bg-gray-500 text-white py-2 rounded-lg font-semibold hover:bg-gray-700 transition">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // Fetch the CSRF token from the cookies
+    function getCSRFToken() {
+      const csrfToken = document.cookie.split(';').find(cookie => cookie.trim().startsWith('csrftoken='));
+      if (csrfToken) {
+        return csrfToken.split('=')[1];
+      }
+      return '';
+    }
+
+    // Global variable to store the current post id for comments
+    let currentCommentPostId = null;
+
+    // Fetch profile data from the server
+    function fetchProfileData() {
+      fetch('http://127.0.0.1:8000/api/v1/user-profile/')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('profile-fullname').innerText = data.full_name || 'No Name';
+        document.getElementById('profile-username').innerText = '@' + data.username;
+        document.getElementById('profile-bio').innerText = data.bio || '';
+
+        // Ensure profile_pic is a full URL
+        let profilePic = data.profile_pic;
+        if (profilePic && !profilePic.startsWith('http')) {
+          profilePic = 'http://127.0.0.1:8000' + profilePic;
         }
+        document.getElementById('profile-pic').src = profilePic || 'https://via.placeholder.com/80';
 
-        // Fetch profile data from the server
-        function fetchProfileData() {
-            fetch('http://127.0.0.1:8000/api/v1/user-profile/')
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('profile-fullname').innerText = data.full_name || 'No Name';
-                document.getElementById('profile-username').innerText = '@' + data.username;
-                document.getElementById('profile-bio').innerText = data.bio || '';
-        
-                // Ensure profile_pic is a full URL
-                let profilePic = data.profile_pic;
-                if (profilePic && !profilePic.startsWith('http')) {
-                    profilePic = 'http://127.0.0.1:8000' + profilePic; // Append base URL if needed
-                }
-        
-                document.getElementById('profile-pic').src = profilePic || 'https://via.placeholder.com/80';
-        
-                // Set profile stats
-                document.getElementById('profile-posts').innerText = data.posts || '0';
-                document.getElementById('profile-followers').innerText = data.followers || '0';
-                document.getElementById('profile-following').innerText = data.following || '0';
-            })
-            .catch(error => {
-                console.error('Error fetching profile data:', error);
-            });
+        // Set profile stats (user posts count provided by the API)
+        document.getElementById('profile-posts').innerText = data.posts_count || '0';
+        document.getElementById('profile-followers').innerText = data.followers || '0';
+        document.getElementById('profile-following').innerText = data.following || '0';
+      })
+      .catch(error => {
+        console.error('Error fetching profile data:', error);
+      });
+    }
+
+    // Fetch home feed posts from the server with like and comment functionalities
+    function fetchHomeFeed() {
+      fetch('http://127.0.0.1:8000/api/v1/all-posts/')
+        .then(response => response.json())
+        .then(posts => {
+          let feed = document.getElementById('home-feed');
+          feed.innerHTML = '';
+          posts.forEach(post => {
+            console.log('Rendering post:', post); // Debugging line
+            let postHTML = `
+              <div class="bg-white p-4 rounded-lg shadow-md w-1/2 mx-auto">
+                <div class="flex items-center space-x-3">
+                  <img src="${post.profile_pic}" class="rounded-full w-10 h-10">
+                  <span class="font-semibold text-gray-800">${post.user}</span>
+                </div>
+                <img src="${post.image_field}" class="mt-3 rounded-lg">
+                <p class="mt-3 text-gray-700"><strong>${post.user}</strong> ${post.caption}</p>
+                <div class="mt-2 flex items-center space-x-4 text-2xl">
+                  <span onclick="likePost(${post.id})" class="cursor-pointer text-red-500 hover:underline">
+                    ❤️
+                  </span>
+                  <span>${post.likes_count || 0}</span>
+                  <span onclick="fetchComments(${post.id})" class="cursor-pointer text-blue-500 hover:underline">
+                    💬
+                  </span>
+                  <span>${post.comments_count || 0}</span>
+                </div>
+              </div>
+            `;
+            feed.innerHTML += postHTML;
+          });
+        })
+        .catch(error => {
+          console.error('Error fetching home feed:', error);
+        });
+    }
+
+    // Fetch user posts for profile tab with like and comment counts
+    function fetchUserPosts() {
+      fetch('http://127.0.0.1:8000/api/v1/user-posts/')
+      .then(response => response.json())
+      .then(posts => {
+        let postsContainer = document.getElementById('user-posts');
+        postsContainer.innerHTML = '';
+        posts.forEach(post => {
+          let postHTML = `
+            <div class="bg-white p-2 rounded shadow">
+              <img src="${post.image_field}" alt="${post.caption}" class="w-full aspect-square object-cover rounded">
+              <p class="mt-1 text-sm text-gray-700">${post.caption}</p>
+              <div class="mt-2 flex items-center space-x-4 text-2xl">
+                <span onclick="likePost(${post.id})" class="cursor-pointer text-red-500 hover:underline">
+                  ❤️
+                </span>
+                <span>${post.likes_count || 0}</span>
+                <span onclick="fetchComments(${post.id})" class="cursor-pointer text-blue-500 hover:underline">
+                  💬
+                </span>
+                <span>${post.comments_count || 0}</span>
+              </div>
+              <div class="mt-2 flex justify-between">
+                <button onclick='editPost(${post.id}, ${JSON.stringify(post.caption)})' class="bg-yellow-500 text-white py-1 px-2 rounded text-xs hover:bg-yellow-600">
+                  Edit
+                </button>
+                <button onclick="deletePost(${post.id})" class="bg-red-500 text-white py-1 px-2 rounded text-xs hover:bg-red-600">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+          postsContainer.innerHTML += postHTML;
+        });
+      })
+      .catch(error => {
+        console.error('Error fetching user posts:', error);
+      });
+    }
+
+    // Function to like a post
+    function likePost(postId) {
+      console.log('Liking post ID:', postId); // Debugging line
+      if (!postId) {
+        console.error('Post ID is undefined');
+        return;
+      }
+      fetch(`http://127.0.0.1:8000/api/v1/posts/${postId}/like/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCSRFToken()
+        },
+        credentials: 'include'
+      })
+        .then(response => response.json())
+        .then(data => {
+          fetchHomeFeed();
+          fetchUserPosts();
+        })
+        .catch(error => {
+          console.error('Error liking post:', error);
+        });
+    }
+
+    // Fetch comments for a post and show modal
+    function fetchComments(postId) {
+      console.log('Fetching comments for post ID:', postId); // Debugging line
+      if (!postId) {
+        console.error('Post ID is undefined');
+        return;
+      }
+      currentCommentPostId = postId;
+      fetch(`http://127.0.0.1:8000/api/v1/posts/${postId}/comments/`)
+        .then(response => response.json())
+        .then(comments => {
+          let commentList = document.getElementById('comment-list');
+          commentList.innerHTML = '';
+          comments.forEach(comment => {
+            commentList.innerHTML += `
+              <div class="p-2 border-b">
+                <strong>${comment.user}</strong>: ${comment.comment}
+              </div>
+            `;
+          });
+          document.getElementById('comment-modal').classList.remove('hidden');
+        })
+        .catch(error => {
+          console.error('Error fetching comments:', error);
+        });
+    }
+
+    // Close comments modal
+    function closeCommentModal() {
+      document.getElementById('comment-modal').classList.add('hidden');
+    }
+
+    // Handle new post form submission
+    document.getElementById('new-post-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('post-image');
+      const captionInput = document.getElementById('post-caption');
+      const formData = new FormData();
+      formData.append('caption', captionInput.value);
+      if (fileInput.files[0]) {
+        // Updated: Use 'image_field' to match your backend field name
+        formData.append('image_field', fileInput.files[0]);
+      }
+
+      fetch('http://127.0.0.1:8000/api/v1/user-posts/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': getCSRFToken()
+        },
+        credentials: 'include'
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.id) {
+          document.getElementById('new-post-form').reset();
+          alert('Post created successfully!');
+          // Refresh home feed, profile data, and user posts
+          fetchHomeFeed();
+          fetchProfileData();
+          fetchUserPosts();
+        } else {
+          console.error('Error creating post:', data);
+          alert('Error creating post. Please try again.');
         }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('Error creating post. Please try again.');
+      });
+    });
 
-
-        // Fetch home feed posts from the server
-        function fetchHomeFeed() {
-            fetch('/posts/random/')
-            .then(response => response.json())
-            .then(posts => {
-                let feed = document.getElementById('home-feed');
-                feed.innerHTML = '';
-                posts.forEach(post => {
-                    let postHTML = ` 
-                        <div class="bg-white p-4 rounded-lg shadow-md">
-                            <div class="flex items-center space-x-3">
-                                <img src="${post.user.profile_pic}" class="rounded-full w-10 h-10">
-                                <span class="font-semibold text-gray-800">${post.user.username}</span>
-                            </div>
-                            <img src="${post.image}" class="mt-3 rounded-lg">
-                            <p class="mt-3 text-gray-700"><strong>${post.user.username}</strong> ${post.caption}</p>
-                        </div>`;
-                    feed.innerHTML += postHTML;
-                });
-            });
+    // Handle comment form submission
+    document.getElementById('comment-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const commentText = document.getElementById('comment-input').value;
+      if (!commentText.trim()) return;
+      fetch(`http://127.0.0.1:8000/api/v1/posts/${currentCommentPostId}/comments/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        },
+        credentials: 'include',
+        body: JSON.stringify({ comment: commentText })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if(data.id){
+          // Clear input and refresh comments list
+          document.getElementById('comment-input').value = '';
+          fetchComments(currentCommentPostId);
+        } else {
+          console.error('Error adding comment:', data);
+          alert('Error adding comment.');
         }
+      })
+      .catch(error => {
+        console.error('Error adding comment:', error);
+        alert('Error adding comment.');
+      });
+    });
 
-        // Switch between tabs
-        function showTab(tab) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(tab).classList.remove('hidden');
-            if (tab === 'profile') fetchProfileData();
-            if (tab === 'home') fetchHomeFeed();
+    // Delete a post
+    function deletePost(postId) {
+      if (confirm("Are you sure you want to delete this post?")) {
+        fetch(`http://127.0.0.1:8000/api/v1/user-posts/${postId}/delete/`, {
+          method: 'DELETE',
+          headers: {
+            'X-CSRFToken': getCSRFToken()
+          },
+          credentials: 'include'
+        })
+        .then(response => response.json())
+        .then(data => {
+          alert(data.message);
+          fetchUserPosts();
+          fetchHomeFeed();
+        })
+        .catch(error => {
+          console.error('Error deleting post:', error);
+          alert('Error deleting post.');
+        });
+      }
+    }
+
+    // Edit a post's caption
+    function editPost(postId, currentCaption) {
+      const newCaption = prompt("Edit your caption:", currentCaption);
+      if (newCaption !== null) {
+        fetch(`http://127.0.0.1:8000/api/v1/user-posts/${postId}/update/`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+          },
+          credentials: 'include',
+          body: JSON.stringify({ caption: newCaption })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.id) {
+            alert('Post updated successfully!');
+            fetchUserPosts();
+            fetchHomeFeed();
+          } else {
+            console.error('Error updating post:', data);
+            alert('Error updating post.');
+          }
+        })
+        .catch(error => {
+          console.error('Error updating post:', error);
+          alert('Error updating post.');
+        });
+      }
+    }
+
+    // Logout function with CSRF token
+    function logout() {
+      const csrfToken = getCSRFToken();
+      fetch('http://127.0.0.1:8000/api/v1/logout/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrfToken,
+        },
+        credentials: 'same-origin',
+      })
+      .then(response => {
+        if (response.ok) {
+          window.location.href = '/login';
+        } else {
+          response.text().then(errorText => {
+            console.error('Logout error:', errorText);
+            alert('Logout failed: ' + errorText);
+          });
         }
+      })
+      .catch(error => {
+        console.error('Logout request failed:', error);
+        alert('Logout failed. Please try again.');
+      });
+    }
 
-        // Logout function with CSRF token
-        function logout() {
-            const csrfToken = getCSRFToken(); // Get the CSRF token
+    // Switch between tabs
+    function showTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tab).classList.remove('hidden');
+      if (tab === 'profile') {
+        fetchProfileData();
+        fetchUserPosts();
+      }
+      if (tab === 'home') fetchHomeFeed();
+    }
 
-            fetch('http://127.0.0.1:8000/api/v1/logout/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken,  // Add CSRF token in the request header
-                },
-                credentials: 'same-origin',  // Include credentials (cookies) with the request to handle the session
-            })
-            .then(response => {
-                if (response.ok) {
-                    // Redirect to the login page after successful logout
-                    window.location.href = '/login';  // Adjust the redirect path as needed
-                } else {
-                    // If response is not OK, log the error response
-                    response.text().then(errorText => {
-                        console.error('Logout error:', errorText);
-                        alert('Logout failed: ' + errorText);
-                    });
-                }
-            })
-            .catch(error => {
-                console.error('Logout request failed:', error);
-                alert('Logout failed. Please try again.');
-            });
-        }
-
-        // Show the home tab by default
-        showTab('home');
-    </script>
+    // Show the home tab by default
+    showTab('home');
+  </script>
 </body>
 </html>
