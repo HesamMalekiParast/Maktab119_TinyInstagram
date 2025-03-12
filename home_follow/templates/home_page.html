@@ -316,6 +316,115 @@
         alert('Error creating post. Please try again.');
       });
     });
+    function searchUsers() {
+  const query = document.getElementById('searchInput').value.trim();
+  // If the search query is empty, clear the results and return early.
+  if (!query) {
+    document.getElementById('searchResults').innerHTML = '';
+    return;
+  }
+  
+  // Update the URL according to your API configuration.
+  fetch(`http://127.0.0.1:8000/api/v1/search-users/?search=${encodeURIComponent(query)}`)
+    .then(response => response.json())
+    .then(users => {
+      let resultsContainer = document.getElementById('searchResults');
+      resultsContainer.innerHTML = '';
+      
+      if (users.length === 0) {
+        resultsContainer.innerHTML = '<p class="text-gray-600">No users found.</p>';
+      } else {
+        users.forEach(user => {
+          // Create a simple card for each user
+          let userCard = document.createElement('div');
+          userCard.classList.add('bg-white', 'p-4', 'rounded-lg', 'shadow-md', 'flex', 'items-center', 'space-x-4');
+          
+          // Profile picture
+          let profilePic = document.createElement('img');
+          profilePic.classList.add('w-12', 'h-12', 'rounded-full');
+          // Ensure you provide a valid absolute URL (adjust according to your API response)
+          profilePic.src = user.profile_pic.startsWith('http') ? user.profile_pic : 'http://127.0.0.1:8000' + user.profile_pic;
+          
+          // User info
+          let infoDiv = document.createElement('div');
+          let fullName = document.createElement('p');
+          fullName.classList.add('font-semibold');
+          fullName.innerText = user.full_name || 'No Name';
+          
+          let username = document.createElement('p');
+          username.classList.add('text-sm', 'text-gray-600');
+          username.innerText = '@' + user.username;
+          
+          infoDiv.appendChild(fullName);
+          infoDiv.appendChild(username);
+          
+          userCard.appendChild(profilePic);
+          userCard.appendChild(infoDiv);
+          
+          resultsContainer.appendChild(userCard);
+        });
+      }
+    })
+    .catch(error => {
+      console.error('Error searching users:', error);
+      document.getElementById('searchResults').innerHTML = '<p class="text-red-500">Error fetching results. Please try again.</p>';
+    });
+}
+    function searchUsers() {
+      const query = document.getElementById('searchInput').value.trim();
+      // If the search query is empty, clear the results and return early.
+      if (!query) {
+        document.getElementById('searchResults').innerHTML = '';
+        return;
+      }
+      
+      // Update the URL according to your API configuration.
+      fetch(`http://127.0.0.1:8000/api/v1/search-users/?search=${encodeURIComponent(query)}`)
+        .then(response => response.json())
+        .then(users => {
+          let resultsContainer = document.getElementById('searchResults');
+          resultsContainer.innerHTML = '';
+          
+          if (users.length === 0) {
+            resultsContainer.innerHTML = '<p class="text-gray-600">No users found.</p>';
+          } else {
+            users.forEach(user => {
+              // Create a simple card for each user
+              let userCard = document.createElement('div');
+              userCard.classList.add('bg-white', 'p-4', 'rounded-lg', 'shadow-md', 'flex', 'items-center', 'space-x-4');
+              
+              // Profile picture
+              let profilePic = document.createElement('img');
+              profilePic.classList.add('w-12', 'h-12', 'rounded-full');
+              // Ensure you provide a valid absolute URL (adjust according to your API response)
+              profilePic.src = user.profile_pic.startsWith('http') ? user.profile_pic : 'http://127.0.0.1:8000' + user.profile_pic;
+              
+              // User info
+              let infoDiv = document.createElement('div');
+              let fullName = document.createElement('p');
+              fullName.classList.add('font-semibold');
+              fullName.innerText = user.full_name || 'No Name';
+              
+              let username = document.createElement('p');
+              username.classList.add('text-sm', 'text-gray-600');
+              username.innerText = '@' + user.username;
+              
+              infoDiv.appendChild(fullName);
+              infoDiv.appendChild(username);
+              
+              userCard.appendChild(profilePic);
+              userCard.appendChild(infoDiv);
+              
+              resultsContainer.appendChild(userCard);
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error searching users:', error);
+          document.getElementById('searchResults').innerHTML = '<p class="text-red-500">Error fetching results. Please try again.</p>';
+        });
+    }
+
 
     // Handle comment form submission
     document.getElementById('comment-form').addEventListener('submit', function(e) {
