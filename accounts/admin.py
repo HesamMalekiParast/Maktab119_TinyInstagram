@@ -1,21 +1,25 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from accounts.models import CustomUser, AdminUser, ClientUser
+from .models import CustomUser, AdminUser, ClientUser
 
 
 class CustomUserAdmin(UserAdmin):
     model = CustomUser
-    list_display = ("id", "email", "username", "full_name", "bio", "profile_pic", "is_private", "is_active", "is_superuser", "is_staff", "created_at", "updated_at")
+    list_display = (
+        "id", "email", "username", "full_name", "bio", "profile_pic", "is_private",
+        "is_verified", "otp", "is_active", "is_superuser", "is_staff", "created_at", "updated_at"
+    )
     list_filter = ("is_superuser", "is_staff", "is_active", "is_private")
     search_fields = ("email", "username")
     ordering = ("email",)
 
     fieldsets = (
         (None, {"fields": ("email", "username", "password")}),
-        ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private")}),
+        ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private", "is_verified", "otp")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
-        ("Important Dates", {"fields": ("created_at", "updated_at")}),  # These are non-editable fields
     )
+
+    exclude = ('created_at', 'updated_at')
 
     add_fieldsets = (
         (None, {
@@ -27,10 +31,12 @@ class CustomUserAdmin(UserAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request)
 
-
 class AdminUserAdmin(UserAdmin):
     model = AdminUser
-    list_display = ("id", "email", "username", "full_name", "is_active", "is_superuser", "is_staff", "created_at", "updated_at")
+    list_display = (
+        "id", "email", "username", "full_name", "is_active", "is_superuser",
+        "is_staff", "created_at", "updated_at"
+    )
     search_fields = ("email", "username")
     ordering = ("email",)
 
@@ -38,8 +44,9 @@ class AdminUserAdmin(UserAdmin):
         (None, {"fields": ("email", "username", "password")}),
         ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
-        ("Important Dates", {"fields": ("created_at", "updated_at")}),
     )
+
+    exclude = ('created_at', 'updated_at')  # Exclude non-editable fields
 
     add_fieldsets = (
         (None, {
@@ -54,7 +61,10 @@ class AdminUserAdmin(UserAdmin):
 
 class ClientUserAdmin(UserAdmin):
     model = ClientUser
-    list_display = ("id", "email", "username", "full_name", "is_active", "is_superuser", "is_staff", "created_at", "updated_at")
+    list_display = (
+        "id", "email", "username", "full_name", "is_active", "is_superuser",
+        "is_staff", "created_at", "updated_at"
+    )
     search_fields = ("email", "username")
     ordering = ("email",)
 
@@ -62,8 +72,9 @@ class ClientUserAdmin(UserAdmin):
         (None, {"fields": ("email", "username", "password")}),
         ("Personal Info", {"fields": ("full_name", "bio", "profile_pic", "is_private")}),
         ("Permissions", {"fields": ("is_superuser", "is_staff", "is_active", "groups", "user_permissions")}),
-        ("Important Dates", {"fields": ("created_at", "updated_at")}),
     )
+
+    exclude = ('created_at', 'updated_at')  # Exclude non-editable fields
 
     add_fieldsets = (
         (None, {
@@ -76,6 +87,7 @@ class ClientUserAdmin(UserAdmin):
         return super().get_queryset(request).filter(is_staff=False, is_superuser=False)
 
 
+# Register the models with their respective admin classes
 admin.site.register(CustomUser, CustomUserAdmin)
 admin.site.register(AdminUser, AdminUserAdmin)
 admin.site.register(ClientUser, ClientUserAdmin)

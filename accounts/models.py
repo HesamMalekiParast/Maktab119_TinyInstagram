@@ -7,9 +7,12 @@ from src import mixins as core_mixins
 class CustomUser(AbstractBaseUser, PermissionsMixin, core_mixins.Timestamps):
     email = models.EmailField(max_length=255, unique=True)
     username = models.CharField(max_length=255, unique=True)
+    is_verified = models.BooleanField(default=False)
+    otp = models.CharField(max_length=6, blank=True, null=True)
+    forgot_password_token = models.CharField(max_length=6, blank=True, null=True)
     full_name = models.CharField(max_length=255, blank=False, null=False)
     bio = models.TextField(default=None,null=True, blank=True)
-    profile_pic = models.ImageField(upload_to="profile_pic",default=None, null=True, blank=True)
+    profile_pic = models.ImageField(upload_to="profile_pic/",default='profile_pic/default.png', null=True, blank=True)
     is_private = models.BooleanField(default=False)
 
     is_active = models.BooleanField(default=True)
@@ -33,14 +36,8 @@ class AdminUser(CustomUser):
         proxy = True
         verbose_name_plural = 'کاربران ادمین'
 
-    def get_profile_url(self):
-        return 'managers/restaurants/'
-
 
 class ClientUser(CustomUser):
     class Meta:
         proxy = True
         verbose_name_plural = 'کاربران معمولی'
-
-    def get_profile_url(self):
-        return 'clients/profile/'  # Example URL
