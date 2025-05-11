@@ -3,14 +3,19 @@ from posts.models import Posts, Comments, Likes
 
 
 class PostSerializer(serializers.ModelSerializer):
-    user = serializers.ReadOnlyField(source='user.username')
+    user = serializers.SerializerMethodField()
     comments_count = serializers.IntegerField(source="comments.count", read_only=True)
-    likes_count = serializers.IntegerField(source="likes.count", read_only=True)  # Added like count
+    likes_count = serializers.IntegerField(source="likes.count", read_only=True)
 
     class Meta:
         model = Posts
         fields = ['id', 'user', 'caption' ,'image_field', 'created_at', 'updated_at','comments_count','likes_count']
 
+    def get_user(self, obj):
+        return {
+            "id": obj.user.id,
+            "username": obj.user.username
+        }
 
     def get_image(self, obj):
         request = self.context.get('request')
@@ -19,11 +24,9 @@ class PostSerializer(serializers.ModelSerializer):
         return None
 
     def get_likes_count(self, obj):
-        # Assumes your Like model has a ForeignKey to Posts
         return obj.like_set.count()
 
     def get_comments_count(self, obj):
-        # Assumes your Comment model has a ForeignKey to Posts
         return obj.comment_set.count()
 
 
@@ -45,14 +48,21 @@ class LikeSerializer(serializers.ModelSerializer):
 
 
 class AllPostsSerializer(serializers.ModelSerializer):
-    user = serializers.ReadOnlyField(source='user.username')
+    user = serializers.SerializerMethodField()
     profile_pic = serializers.SerializerMethodField()
+    is_followed = serializers.SerializerMethodField()
     comments_count = serializers.IntegerField(source="comments.count", read_only=True)
-    likes_count = serializers.IntegerField(source="likes.count", read_only=True)  # Added like count
+    likes_count = serializers.IntegerField(source="likes.count", read_only=True)
 
     class Meta:
         model = Posts
-        fields = ['id','user', 'profile_pic', 'caption', 'image_field', 'created_at', 'updated_at','comments_count','likes_count']
+        fields = ['id','user', 'profile_pic', 'caption', 'image_field', 'created_at', 'updated_at','comments_count','likes_count', 'is_followed']
+
+    def get_user(self, obj):
+        return {
+            "id": obj.user.id,
+            "username": obj.user.username
+        }
 
     def get_profile_pic(self, obj):
         # Check if the profile_pic field has a file associated with it
@@ -62,9 +72,13 @@ class AllPostsSerializer(serializers.ModelSerializer):
         return None
 
     def get_likes_count(self, obj):
-        # Assumes your Like model has a ForeignKey to Posts
         return obj.like_set.count()
 
     def get_comments_count(self, obj):
-        # Assumes your Comment model has a ForeignKey to Posts
         return obj.comment_set.count()
+
+    def get_is_followed(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.user.follower.filter(id=request.user.id).exists()
+        return False
