@@ -171,6 +171,9 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
-# media files
+
+# others
+**/migrations/*.py
+**/migrations/__init__.py
+settings.json
 media
-/media
