@@ -7,6 +7,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-100">
+  <!-- Embed the current user's id from Django into JavaScript -->
+  <script>
+    window.currentUserId = {{ request.user.id }};
+  </script>
 
   <!-- Navbar -->
   <nav class="bg-white shadow-md p-4 fixed top-0 w-full flex justify-between items-center z-50">
@@ -114,11 +118,62 @@
       }
       return '';
     }
+    
+    function toggleFollow(userId, button) {
+      if (!userId || userId == window.currentUserId) {
+        console.error("Cannot follow yourself");
+        return;
+      }
+      const action = button.innerText.trim().toLowerCase(); // should be 'follow' or 'unfollow'
+      console.log("Button text (action):", action);
+      const method = (action === 'follow') ? 'POST' : 'DELETE';
+      const url = `http://127.0.0.1:8000/api/v1/follow/${userId}/`;
+      console.log(`toggleFollow: Attempting to ${action} user with id ${userId} using ${method}`);
+    
+      fetch(url, {
+        method: method,
+        headers: { 'X-CSRFToken': getCSRFToken() },
+        credentials: 'include'
+      })
+      .then(response => {
+        console.log("Response status:", response.status);
+        if (!response.ok) {
+          return response.text().then(text => { throw new Error(text); });
+        }
+        // For DELETE, a 204 status is expected with no content.
+        if (response.status === 204) {
+          return {};
+        }
+        return response.json();
+      })
+      .then(data => {
+        console.log("toggleFollow: Success:", data);
+        if (method === 'DELETE') {
+          // Force the button text to "Follow" upon a DELETE success
+          button.innerText = 'Follow';
+        } else {
+          // For POST, update the button text to "Unfollow"
+          button.innerText = 'Unfollow';
+        }
+        // Refresh feeds to update follow statuses
+        setTimeout(() => {
+          fetchHomeFeed();
+          searchUsers();
+        }, 500);
+      })
+      .catch(error => {
+        console.error("toggleFollow: Error toggling follow:", error);
+        // If an error occurs during an unfollow action, force the button text to "Follow"
+        if (action === 'unfollow') {
+          button.innerText = 'Follow';
+        }
+      });
+    }
 
-    // Global variable to store the current post id for comments
+    // Global variable for current post id for comments
     let currentCommentPostId = null;
 
-    // Fetch profile data from the server
+    // Fetch profile data
     function fetchProfileData() {
       fetch('http://127.0.0.1:8000/api/v1/user-profile/')
       .then(response => response.json())
@@ -126,25 +181,24 @@
         document.getElementById('profile-fullname').innerText = data.full_name || 'No Name';
         document.getElementById('profile-username').innerText = '@' + data.username;
         document.getElementById('profile-bio').innerText = data.bio || '';
-
-        // Ensure profile_pic is a full URL
+    
         let profilePic = data.profile_pic;
         if (profilePic && !profilePic.startsWith('http')) {
           profilePic = 'http://127.0.0.1:8000' + profilePic;
         }
         document.getElementById('profile-pic').src = profilePic || 'https://via.placeholder.com/80';
-
-        // Set profile stats (user posts count provided by the API)
+    
         document.getElementById('profile-posts').innerText = data.posts_count || '0';
-        document.getElementById('profile-followers').innerText = data.followers || '0';
-        document.getElementById('profile-following').innerText = data.following || '0';
+        document.getElementById('profile-followers').innerText = data.followers_count || '0';
+        document.getElementById('profile-following').innerText = data.followings_count || '0';
+    
+        // Optionally, update window.currentUserId if needed (it is already embedded from the template)
       })
       .catch(error => {
         console.error('Error fetching profile data:', error);
       });
     }
 
-    // Fetch home feed posts from the server with like and comment functionalities
     function fetchHomeFeed() {
       fetch('http://127.0.0.1:8000/api/v1/all-posts/')
         .then(response => response.json())
@@ -152,15 +206,29 @@
           let feed = document.getElementById('home-feed');
           feed.innerHTML = '';
           posts.forEach(post => {
-            console.log('Rendering post:', post); // Debugging line
+            console.log('Rendering post:', post);
+            
+            // Render follow button only if the post's user is not the current user.
+            let followButtonHTML = '';
+            if (post.user && post.user.id && post.user.id !== window.currentUserId) {
+              followButtonHTML = `
+                <button onclick="toggleFollow(${post.user.id}, this)" class="bg-blue-500 text-white py-1 px-2 rounded text-xs hover:bg-blue-700 transition">
+                  ${post.is_followed ? 'Unfollow' : 'Follow'}
+                </button>
+              `;
+            }
+    
             let postHTML = `
               <div class="bg-white p-4 rounded-lg shadow-md w-1/2 mx-auto">
                 <div class="flex items-center space-x-3">
                   <img src="${post.profile_pic}" class="rounded-full w-10 h-10">
-                  <span class="font-semibold text-gray-800">${post.user}</span>
+                  <span class="font-semibold text-gray-800">
+                    ${post.user && post.user.username ? post.user.username : post.user}
+                  </span>
+                  ${followButtonHTML}
                 </div>
                 <img src="${post.image_field}" class="mt-3 rounded-lg">
-                <p class="mt-3 text-gray-700"><strong>${post.user}</strong> ${post.caption}</p>
+                <p class="mt-3 text-gray-700"><strong>${post.user && post.user.username ? post.user.username : post.user}</strong> ${post.caption}</p>
                 <div class="mt-2 flex items-center space-x-4 text-2xl">
                   <span onclick="likePost(${post.id})" class="cursor-pointer text-red-500 hover:underline">
                     ❤️
@@ -181,7 +249,7 @@
         });
     }
 
-    // Fetch user posts for profile tab with like and comment counts
+    // Fetch user posts for profile tab
     function fetchUserPosts() {
       fetch('http://127.0.0.1:8000/api/v1/user-posts/')
       .then(response => response.json())
@@ -221,18 +289,16 @@
       });
     }
 
-    // Function to like a post
+    // Like a post
     function likePost(postId) {
-      console.log('Liking post ID:', postId); // Debugging line
+      console.log('Liking post ID:', postId);
       if (!postId) {
         console.error('Post ID is undefined');
         return;
       }
       fetch(`http://127.0.0.1:8000/api/v1/posts/${postId}/like/`, {
         method: 'POST',
-        headers: {
-          'X-CSRFToken': getCSRFToken()
-        },
+        headers: { 'X-CSRFToken': getCSRFToken() },
         credentials: 'include'
       })
         .then(response => response.json())
@@ -247,7 +313,7 @@
 
     // Fetch comments for a post and show modal
     function fetchComments(postId) {
-      console.log('Fetching comments for post ID:', postId); // Debugging line
+      console.log('Fetching comments for post ID:', postId);
       if (!postId) {
         console.error('Post ID is undefined');
         return;
@@ -285,16 +351,12 @@
       const formData = new FormData();
       formData.append('caption', captionInput.value);
       if (fileInput.files[0]) {
-        // Updated: Use 'image_field' to match your backend field name
         formData.append('image_field', fileInput.files[0]);
       }
-
       fetch('http://127.0.0.1:8000/api/v1/user-posts/', {
         method: 'POST',
         body: formData,
-        headers: {
-          'X-CSRFToken': getCSRFToken()
-        },
+        headers: { 'X-CSRFToken': getCSRFToken() },
         credentials: 'include'
       })
       .then(response => response.json())
@@ -302,7 +364,6 @@
         if (data.id) {
           document.getElementById('new-post-form').reset();
           alert('Post created successfully!');
-          // Refresh home feed, profile data, and user posts
           fetchHomeFeed();
           fetchProfileData();
           fetchUserPosts();
@@ -316,105 +377,57 @@
         alert('Error creating post. Please try again.');
       });
     });
-    function searchUsers() {
-  const query = document.getElementById('searchInput').value.trim();
-  // If the search query is empty, clear the results and return early.
-  if (!query) {
-    document.getElementById('searchResults').innerHTML = '';
-    return;
-  }
-  
-  // Update the URL according to your API configuration.
-  fetch(`http://127.0.0.1:8000/api/v1/search-users/?search=${encodeURIComponent(query)}`)
-    .then(response => response.json())
-    .then(users => {
-      let resultsContainer = document.getElementById('searchResults');
-      resultsContainer.innerHTML = '';
-      
-      if (users.length === 0) {
-        resultsContainer.innerHTML = '<p class="text-gray-600">No users found.</p>';
-      } else {
-        users.forEach(user => {
-          // Create a simple card for each user
-          let userCard = document.createElement('div');
-          userCard.classList.add('bg-white', 'p-4', 'rounded-lg', 'shadow-md', 'flex', 'items-center', 'space-x-4');
-          
-          // Profile picture
-          let profilePic = document.createElement('img');
-          profilePic.classList.add('w-12', 'h-12', 'rounded-full');
-          // Ensure you provide a valid absolute URL (adjust according to your API response)
-          profilePic.src = user.profile_pic.startsWith('http') ? user.profile_pic : 'http://127.0.0.1:8000' + user.profile_pic;
-          
-          // User info
-          let infoDiv = document.createElement('div');
-          let fullName = document.createElement('p');
-          fullName.classList.add('font-semibold');
-          fullName.innerText = user.full_name || 'No Name';
-          
-          let username = document.createElement('p');
-          username.classList.add('text-sm', 'text-gray-600');
-          username.innerText = '@' + user.username;
-          
-          infoDiv.appendChild(fullName);
-          infoDiv.appendChild(username);
-          
-          userCard.appendChild(profilePic);
-          userCard.appendChild(infoDiv);
-          
-          resultsContainer.appendChild(userCard);
-        });
-      }
-    })
-    .catch(error => {
-      console.error('Error searching users:', error);
-      document.getElementById('searchResults').innerHTML = '<p class="text-red-500">Error fetching results. Please try again.</p>';
-    });
-}
+
+    // Search users function – updated follow button uses data attribute and checks logged-in user
     function searchUsers() {
       const query = document.getElementById('searchInput').value.trim();
-      // If the search query is empty, clear the results and return early.
       if (!query) {
         document.getElementById('searchResults').innerHTML = '';
         return;
       }
-      
-      // Update the URL according to your API configuration.
       fetch(`http://127.0.0.1:8000/api/v1/search-users/?search=${encodeURIComponent(query)}`)
         .then(response => response.json())
         .then(users => {
           let resultsContainer = document.getElementById('searchResults');
           resultsContainer.innerHTML = '';
-          
           if (users.length === 0) {
             resultsContainer.innerHTML = '<p class="text-gray-600">No users found.</p>';
           } else {
             users.forEach(user => {
-              // Create a simple card for each user
               let userCard = document.createElement('div');
               userCard.classList.add('bg-white', 'p-4', 'rounded-lg', 'shadow-md', 'flex', 'items-center', 'space-x-4');
-              
-              // Profile picture
+
               let profilePic = document.createElement('img');
               profilePic.classList.add('w-12', 'h-12', 'rounded-full');
-              // Ensure you provide a valid absolute URL (adjust according to your API response)
               profilePic.src = user.profile_pic.startsWith('http') ? user.profile_pic : 'http://127.0.0.1:8000' + user.profile_pic;
-              
-              // User info
+
               let infoDiv = document.createElement('div');
               let fullName = document.createElement('p');
               fullName.classList.add('font-semibold');
               fullName.innerText = user.full_name || 'No Name';
-              
+
               let username = document.createElement('p');
               username.classList.add('text-sm', 'text-gray-600');
               username.innerText = '@' + user.username;
-              
+
               infoDiv.appendChild(fullName);
               infoDiv.appendChild(username);
-              
+
               userCard.appendChild(profilePic);
               userCard.appendChild(infoDiv);
-              
+
+              // Only add follow button if this user is not the logged-in user
+              if (user.id != window.currentUserId) {
+                let followBtn = document.createElement('button');
+                followBtn.classList.add('ml-auto', 'bg-blue-500', 'text-white', 'py-1', 'px-2', 'rounded', 'text-xs', 'hover:bg-blue-700', 'transition');
+                followBtn.innerText = user.is_followed ? 'Unfollow' : 'Follow';
+                followBtn.setAttribute('data-user-id', user.id ? user.id : '');
+                followBtn.onclick = function() {
+                  toggleFollow(this.getAttribute('data-user-id'), this);
+                };
+                userCard.appendChild(followBtn);
+              }
+
               resultsContainer.appendChild(userCard);
             });
           }
@@ -424,7 +437,6 @@
           document.getElementById('searchResults').innerHTML = '<p class="text-red-500">Error fetching results. Please try again.</p>';
         });
     }
-
 
     // Handle comment form submission
     document.getElementById('comment-form').addEventListener('submit', function(e) {
@@ -443,7 +455,6 @@
       .then(response => response.json())
       .then(data => {
         if(data.id){
-          // Clear input and refresh comments list
           document.getElementById('comment-input').value = '';
           fetchComments(currentCommentPostId);
         } else {
@@ -462,9 +473,7 @@
       if (confirm("Are you sure you want to delete this post?")) {
         fetch(`http://127.0.0.1:8000/api/v1/user-posts/${postId}/delete/`, {
           method: 'DELETE',
-          headers: {
-            'X-CSRFToken': getCSRFToken()
-          },
+          headers: { 'X-CSRFToken': getCSRFToken() },
           credentials: 'include'
         })
         .then(response => response.json())
@@ -511,7 +520,7 @@
       }
     }
 
-    // Logout function with CSRF token
+    // Logout function
     function logout() {
       const csrfToken = getCSRFToken();
       fetch('http://127.0.0.1:8000/api/v1/logout/', {
