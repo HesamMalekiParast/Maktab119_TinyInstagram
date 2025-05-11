@@ -14,7 +14,7 @@ class PostListCreateAPIView(APIView):
         if request.user.is_authenticated:
             posts = Posts.objects.filter(user=request.user).order_by('-created_at')
             serializer = PostSerializer(posts, many=True, context={'request': request})
-            return Response(serializer.data)
+            return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(status=status.HTTP_401_UNAUTHORIZED)
 
     def post(self, request):
